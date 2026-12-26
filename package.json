@@ -1,0 +1,1 @@
+{"name":"icpc-practice-index","version":"1.0.0","private":true,"type":"module","scripts":{"build":"node build.mjs","test":"npm run build && node --test test.mjs","deploy":"npm run build && wrangler deploy","dev":"npm run build && wrangler dev"},"devDependencies":{"wrangler":"^4.45.0"}}
