@@ -7,7 +7,7 @@ const DB={prepare(sql){const stmt=sqlite.prepare(sql);const wrap=values=>({bind:
 const auth=email=>({access:{getIdentity:async()=>({email})}});
 const url='https://example.workers.dev';
 const req=(path,method='GET',body,origin=url)=>new Request(url+path,{method,headers:method==='POST'?{'Content-Type':'application/json',origin}:{},...(body?{body:JSON.stringify(body)}:{})});
-const send=(path,ctx,method='GET',body,origin)=>worker.fetch(req(path,method,body,origin),{DB},ctx);
+const send=async(path,ctx,method='GET',body,origin)=>worker.fetch(req(path,method,body,origin),{DB,OWNER_EMAIL:ctx.access?(await ctx.access.getIdentity()).email:'one@example.com'},ctx);
 const data=(accepted,scanned=accepted,qojUser='sample')=>({format:'icpc-qoj-sync-v2',accepted,scanned,qojUser});
 test('requires verified Access context on every path, not a caller-provided header',async()=>{
  for(const path of ['/','/catalog.json','/api/progress'])assert.equal((await send(path,{})).status,403);
@@ -32,4 +32,9 @@ test('rejects cross-origin and unknown/invalid data',async()=>{
  assert.equal((await send('/api/progress',a,'POST',data(['4550:D']), 'https://attacker.example')).status,403);
  assert.equal((await send('/api/progress',a,'POST',data(['fake'],['fake']))).status,400);
  assert.equal((await send('/api/progress',a,'POST',data(['4550:A'],['4550:C']))).status,400);
+});
+test('denies unconfigured and non-owner Access identities',async()=>{
+ for(const OWNER_EMAIL of [undefined,'other@example.com']){
+  for(const path of ['/','/api/progress'])assert.equal((await worker.fetch(req(path),{DB,OWNER_EMAIL},auth('one@example.com'))).status,403);
+ }
 });

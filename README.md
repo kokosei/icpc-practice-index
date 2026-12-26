@@ -4,9 +4,9 @@ QOJ ICPC contest index, private personal practice tracker. The ICPC category sna
 
 ## Deploy on Cloudflare Workers
 
-1. In Cloudflare Workers & Pages, create a Worker by importing this repository. Worker name: `icpc-practice-index`. Root: repository root. Production branch: `main`. Build command may be left blank, deploy command: `npm run deploy`.
-2. Wrangler v4.45+ provisions the D1 binding `DB` from `wrangler.jsonc`. If provisioning needs manual approval, create the database and bind it under the Worker's Bindings tab. The application initializes its table on first API access.
-3. Enable Cloudflare Zero Trust/Access. Enable Access on the entire Worker (not just previews) and configure an Allow policy for **only your own email address**. Do not enable Everyone or other permissive policies. The Worker is deliberately fail-closed: even the UI requires a verified Cloudflare Access context. It does not rely on spoofable email headers. Assets are served directly by the Worker so Access identity is available. The repository does not contain your email, credentials, or AC history.
+1. For a new account, create a D1 database and replace the database ID in `wrangler.jsonc`. Keep the binding name `DB`. The Worker initializes the table on first API access.
+2. Run `npm ci`, `npm run deploy`, then `npx wrangler secret put OWNER_EMAIL` and enter the single permitted email. Without this secret, requests are denied.
+3. Set up Zero Trust. In Workers & Pages select the Worker, then **Access → Protect this Worker behind Access → All traffic**. Allow only the same email. All routes require a matching verified Access identity, including static assets. Preview URLs are disabled.
 4. Navigate to the Worker URL, sign in through Access. In the dashboard, choose QOJ sync, install the bookmarklet in your browser, then run it while signed into QOJ on an ICPC category page. Return to the dashboard and paste or retrieve the copied JSON, then synchronize. Initial whole-tree scans take several minutes; subsequent synchronization can target smaller categories. No QOJ password, cookies, or login token are transferred. Only the visible contest/problem status, QOJ username and scanned labels are copied.
 5. AC history is stored per Cloudflare Access email in D1. Other signed-in devices see the same data. Problem status cannot be toggled manually. A scan adds positive ACs and never clears prior ACs on a partial scan. The data is imported from the authenticated QOJ browser, not independently attested by a QOJ API. The importer depends on QOJ category page markup.
 

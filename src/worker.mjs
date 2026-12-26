@@ -16,7 +16,7 @@ export default {async fetch(request,env,ctx){
  let identity;
  try{identity=await ctx.access.getIdentity()}catch{return new Response('Cloudflare Access required',{status:403,headers})}
  const account=typeof identity?.email==='string'?identity.email.trim().toLowerCase():'';
- if(!account)return new Response('Cloudflare Access identity required',{status:403,headers});
+ if(!account||account!==env.OWNER_EMAIL?.trim().toLowerCase())return new Response('Cloudflare Access identity required',{status:403,headers});
  const url=new URL(request.url);
  const path=url.pathname;
  if(path==='/api/progress'){

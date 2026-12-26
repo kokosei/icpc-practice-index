@@ -4,5 +4,5 @@
   "compatibility_date": "2026-12-26",
   "workers_dev": true,
   "preview_urls": false,
-  "d1_databases": [{"binding":"DB", "database_name":"icpc-practice-index-progress"}]
+  "d1_databases": [{"binding":"DB", "database_name":"icpc-practice-index-progress","database_id":"992948c7-7e43-4e32-b14e-e109fe1f7a35"}]
 }
