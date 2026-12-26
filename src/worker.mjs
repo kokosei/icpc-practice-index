@@ -1,3 +1,4 @@
+import {authenticate} from './auth.mjs';
 import assets from './assets.generated.mjs';
 const catalog=JSON.parse(assets['/catalog.json'].body);
 const valid=new Set(catalog.contests.flatMap(c=>c.labels.map(l=>c.id+':'+l)));
@@ -11,12 +12,8 @@ async function getProgress(db,account){
  return row?{accepted:JSON.parse(row.accepted),scanned:JSON.parse(row.scanned),qojUser:row.qoj_user,syncedAt:row.synced_at}:{accepted:[],scanned:[],qojUser:null,syncedAt:null};
 }
 export default {async fetch(request,env,ctx){
- // Do not trust a header provided by a visitor. Only the platform's Access context is accepted.
- if(!ctx?.access)return new Response('Cloudflare Access required',{status:403,headers});
- let identity;
- try{identity=await ctx.access.getIdentity()}catch{return new Response('Cloudflare Access required',{status:403,headers})}
- const account=typeof identity?.email==='string'?identity.email.trim().toLowerCase():'';
- if(!account||account!==env.OWNER_EMAIL?.trim().toLowerCase())return new Response('Cloudflare Access identity required',{status:403,headers});
+ const account=await authenticate(request,env);
+ if(account instanceof Response)return account;
  const url=new URL(request.url);
  const path=url.pathname;
  if(path==='/api/progress'){
